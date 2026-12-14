@@ -18,9 +18,11 @@ for(let y=0;y<h;y++){if(token!==drawId)return;const lat=coordinate(0,y+.5,w,h).l
 if(token!==drawId)return;ctx.putImageData(pixels,0,0);results.forEach((s,i)=>{const p=screen(s.cfg.lat,s.cfg.lon,w,h);ctx.fillStyle='#102637';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.font='bold 14px system-ui';ctx.fillText('สถานี '+(i+1),p.x+12,p.y-10)})}
 
 /* Export the same sampled RSSI field as the combined viewport, without contour conversion. */
+let exportingKMZ=false;
 async function exportStationKMZ(index){
  const snapshot=results?.[index],engine=engines[index],dir=$('direction').value,minimum=$('weak').checked?-105:-95;
- if(!snapshot||busy)return;
+ if(!snapshot||busy||exportingKMZ||$('display').value.startsWith('sinr'))return;
+ exportingKMZ=true;
  const buttons=[ $('exportStation1'),$('exportStation2') ];buttons.forEach(b=>b.disabled=true);
  try{
  const c=snapshot.cfg,r=c.radius,n=snapshot.n,size=n*3,tileSize=512,files=[],parts=['<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>', '<name>Station '+(index+1)+' · '+dir+' · '+c.freq+' MHz</name><description>RSSI sampled from latest Sim 2 result; cutoff '+minimum+' dBm; grid '+(2*r*1000/n).toFixed(1)+' m; interpolation does not increase DEM resolution.</description>'];
@@ -37,9 +39,9 @@ async function exportStationKMZ(index){
  }
  parts.push('<Placemark><name>Station '+(index+1)+'</name><Point><coordinates>'+c.lon+','+c.lat+',0</coordinates></Point></Placemark></Document></kml>');
  const archive=engine.zip([['doc.kml',new TextEncoder().encode(parts.join(''))],...files]),url=URL.createObjectURL(archive),a=document.createElement('a');a.href=url;a.download='sim2-station-'+(index+1)+'-'+dir+'-'+c.freq+'MHz.kmz';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='ส่งออก KMZ สถานี '+(index+1)+' · '+dir+' · '+files.length+' tiles';
- }catch(e){$('status').textContent='Export KMZ ไม่สำเร็จ · '+e.message}finally{buttons.forEach(b=>b.disabled=!results||busy||$('display').value.startsWith('sinr'))}
+ }catch(e){$('status').textContent='Export KMZ ไม่สำเร็จ · '+e.message}finally{exportingKMZ=false;updateExportButtons()}
 }
-function updateExportButtons(){for(const id of ['exportStation1','exportStation2'])$(id).disabled=!results||busy||$('display').value.startsWith('sinr')}
+function updateExportButtons(){for(const id of ['exportStation1','exportStation2'])$(id).disabled=!results||busy||exportingKMZ||$('display').value.startsWith('sinr')}
 $('exportStation1').onclick=()=>exportStationKMZ(0);$('exportStation2').onclick=()=>exportStationKMZ(1);
 
 function home(){if(results){const north=Math.max(...results.map(s=>s.cfg.lat+s.cfg.radius/111.195)),south=Math.min(...results.map(s=>s.cfg.lat-s.cfg.radius/111.195)),east=Math.max(...results.map(s=>s.cfg.lon+s.cfg.radius/(111.195*Math.cos(s.cfg.lat*Math.PI/180)))),west=Math.min(...results.map(s=>s.cfg.lon-s.cfg.radius/(111.195*Math.cos(s.cfg.lat*Math.PI/180))));view={lat:(north+south)/2,lon:(east+west)/2,z:3};for(let z=3;z<=16;z++){const a=merc(north,west,z),b=merc(south,east,z);if(b.x-a.x>canvas.clientWidth*.85||b.y-a.y>canvas.clientHeight*.85)break;view.z=z}}draw()}
