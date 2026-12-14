@@ -92,3 +92,8 @@ Use **Google Earth Pro (KMZ)** to export a self-contained terrain-draped PNG ima
 `dist/clutter/nong-khai-worldcover-2021.png` ตัดจาก ESA WorldCover 2021 v200 แผ่น `N15E102` โดยรักษารหัสประเภทพิกเซล 10 ม. ในกรอบ 102.62–102.88°E, 17.77–17.985°N ตาม EPSG:4326 ชั้นสีที่แสดงบนหน้าเว็บลดความละเอียดเพื่อการแสดงผล แต่การคำนวณเลือกประเภทจากพิกเซลต้นฉบับ ข้อมูลและเครดิต: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. ใบอนุญาต CC BY 4.0.
 
 การแมปประเภทเป็นค่าอ้างอิงตาม ITU-R P.2108-1: ต้นไม้และสิ่งปลูกสร้าง → urban (R=15 m), น้ำ → water (R=10 m), เกษตร/หญ้า/พุ่มไม้/ดินโล่ง/ชุ่มน้ำ → rural (R=10 m). เป็นสมมติฐานทดลองสำหรับ terminal correction; ความสูง R ไม่ใช่ความสูงสิ่งปลูกสร้างหรือเรือนยอดจริง การเปรียบเทียบกรณีแผนที่แทนค่า clutter เดิม ไม่บวกทับกัน และปรับความสูงอ้างอิงปลายทางในการคำนวณ diffraction ให้สอดคล้องกับประเภทที่เลือก ไม่ใช้การแมปพิกเซลนี้กับ Hata/COST-231 เพราะสภาพแวดล้อมอยู่ในสูตรแล้ว ข้อมูลปี 2021 อาจต่างจากสภาพพื้นที่ปัจจุบัน ต้องตรวจเทียบผลสำรวจจริง
+
+
+## GIS Area Analysis
+
+Open `dist/area-analysis.html` to draw a Polygon on the OpenStreetMap view or import GeoJSON/KML. The page reports geodesic area, perimeter, centroid and bounds. Import a CSV of simulation or field points with latitude, longitude and an RSSI/dBm column (or XLSX field measurements) to count samples within the area and calculate the share that passes the selected dBm threshold. Export the boundary as GeoJSON or the contained points as CSV. Spatial calculations run in the browser; the imported files are not uploaded. The pass percentage describes imported samples and does not estimate continuous coverage area.
